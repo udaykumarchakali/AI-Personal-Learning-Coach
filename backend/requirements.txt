@@ -6,3 +6,4 @@ pydantic
 langchain
 langchain-openai
 reportlab
+langchain-ollama

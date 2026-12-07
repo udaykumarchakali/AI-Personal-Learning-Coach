@@ -97,16 +97,14 @@ async function handleSubmit() {
                {loading && <p>Sending your request...</p>}
 
                 {result && (
-                <div className="result-section">
-               <h2>Backend Response</h2>
+                <div className="result-container">
+               <h3>{result.message}</h3>
 
-                <p><strong>Message:</strong> {result.message}</p>
-                <p><strong>Career Goal:</strong> {result.career_goal}</p>
-               <p><strong>Experience:</strong> {result.experience}</p>
-               <p><strong>Skills:</strong> {result.skills}</p>
-               <p><strong>Duration:</strong> {result.duration} days</p>
-              </div>
-              )}
+               <h4>Your Personalized Learning Plan</h4>
+
+               <pre>{result.learning_plan}</pre>
+               </div>
+                 )}
 
               </div>
              <br /><br />

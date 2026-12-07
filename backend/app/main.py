@@ -2,6 +2,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
+from app.services.ai_service import generate_learning_plan
 
 app = FastAPI(title="AI Personal Learning Coach API")
 
@@ -29,10 +30,15 @@ def home():
 
 @app.post("/generate-plan")
 def generate_plan(request: LearningRequest):
+
+    plan = generate_learning_plan(
+        request.career_goal,
+        request.experience,
+        request.skills,
+        request.duration
+    )
+
     return {
-        "message": "Learning plan request received successfully!",
-        "career_goal": request.career_goal,
-        "experience": request.experience,
-        "skills": request.skills,
-        "duration": request.duration
+        "message": "AI learning plan generated successfully!",
+        "learning_plan": plan
     }
