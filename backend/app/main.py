@@ -1,7 +1,7 @@
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from app.services.ai_service import generate_learning_plan
 
 app = FastAPI(title="AI Personal Learning Coach API")
@@ -20,7 +20,11 @@ class LearningRequest(BaseModel):
     career_goal: str
     experience: str
     skills: str
-    duration: int
+    duration: int = Field(
+        ge=1,
+        le=365,
+        description="Learning duration must be between 1 and 365 days"
+    )
 
 
 @app.get("/")

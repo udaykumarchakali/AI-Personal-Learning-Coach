@@ -86,3 +86,39 @@
   font-family: inherit;
   line-height: 1.7;
 }
+
+.markdown-content {
+  line-height: 1.8;
+  font-size: 16px;
+  color: #334155;
+}
+
+.markdown-content h1,
+.markdown-content h2,
+.markdown-content h3 {
+  color: #1e3a8a;
+  margin-top: 20px;
+  margin-bottom: 12px;
+}
+
+.markdown-content p {
+  margin-bottom: 12px;
+}
+
+.markdown-content ul,
+.markdown-content ol {
+  padding-left: 25px;
+  margin-bottom: 15px;
+}
+
+.markdown-content li {
+  margin-bottom: 8px;
+}
+
+.markdown-content strong {
+  color: #1e293b;
+}
+
+.markdown-content {
+  text-align: left;
+}

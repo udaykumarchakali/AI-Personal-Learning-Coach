@@ -2,7 +2,7 @@ import { useState } from "react";
 import "./Home.css";
 import { generateLearningPlan } from "../services/api";
 import type { LearningRequest } from "../services/api";
-
+import ReactMarkdown from "react-markdown";
 function Home(){
     const[careerGoal, setCareerGoal]=useState("");
     const[experience,setExperience]=useState("Beginner");
@@ -102,7 +102,11 @@ async function handleSubmit() {
 
                <h4>Your Personalized Learning Plan</h4>
 
-               <pre>{result.learning_plan}</pre>
+               <div className="markdown-content">
+               <ReactMarkdown>
+               {result.learning_plan}
+               </ReactMarkdown>
+                </div>
                </div>
                  )}
 
