@@ -1,122 +1,211 @@
+
 import { useState } from "react";
-import "./Home.css";
-import { generateLearningPlan } from "../services/api";
-import type { LearningRequest } from "../services/api";
 import ReactMarkdown from "react-markdown";
-function Home(){
-    const[careerGoal, setCareerGoal]=useState("");
-    const[experience,setExperience]=useState("Beginner");
-    const[skills,setSkills]=useState("");
-    const[duration,setDuration]=useState("30");
+import remarkGfm from "remark-gfm";
 
-    const [result, setResult] = useState<any>(null);
-    const [loading, setLoading] = useState(false);
+import {
+  generateLearningPlan,
+  type LearningRequest
+} from "../services/api";
 
+import "./Home.css";
 
+function Home() {
+  const [formData, setFormData] = useState<LearningRequest>({
+    career_goal: "",
+    experience: "",
+    skills: "",
+    duration: 7,
+  });
 
-async function handleSubmit() {
-  try {
+  const [learningPlan, setLearningPlan] = useState("");
+  const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [copyMessage, setCopyMessage] = useState("");
+  const [pdfLoading, setPdfLoading] = useState(false);
+  const [pdfMessage, setPdfMessage] = useState("");
+
+  // Handle form input changes
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
+    const { name, value } = e.target;
+
+    setFormData((prev) => ({
+      ...prev,
+      [name]: name === "duration" ? Number(value) : value,
+    }));
+  };
+
+  // Generate learning plan
+  const handleSubmit = async (
+    e: React.FormEvent<HTMLFormElement>
+  ) => {
+    e.preventDefault();
+
     setLoading(true);
-    setResult(null);
+    setError("");
+    setMessage("");
+    setLearningPlan("");
+    setCopyMessage("");
+    setPdfMessage("");
 
-    const data: LearningRequest = {
-      career_goal: careerGoal,
-      experience: experience,
-      skills: skills,
-      duration: Number(duration),
-    };
+    try {
+      const response = await generateLearningPlan(formData);
 
-    const response = await generateLearningPlan(data);
+      console.log("FastAPI Response:", response);
 
-    setResult(response);
+      setMessage(response.message);
+      setLearningPlan(response.learning_plan);
 
-  } catch (error) {
-    console.error("API Error:", error);
-    setResult({ error: "Unable to connect to backend!" });
-  } finally {
-    setLoading(false);
-  }
-}
+    } catch (err) {
+      console.error("API Error:", err);
+      setError("Failed to generate learning plan. Please try again.");
 
+    } finally {
+      setLoading(false);
+    }
+  };
 
+  // Copy learning roadmap
+  const handleCopyRoadmap = async () => {
+    try {
+      await navigator.clipboard.writeText(learningPlan);
 
-    return (
-        <div className="home-container">
-            <h1>Create Your Learning Plan</h1>
-            <p>Tell us about your career goal.</p>
+      setCopyMessage("Learning roadmap copied successfully!");
 
-            <form
-            onSubmit={(e)=>{
-                e.preventDefault();
-                handleSubmit();
-            }}>
-                <div className="from-group">
-                <label>Career Goal</label>
-                <input
-                type="text"
-                
-                placeholder="Example: AI Engineer"
-                value={careerGoal}
-                onChange={(e)=>setCareerGoal(e.target.value)}
-                required
-                />
-               </div>
-                <br/><br/>
-                <div className="from-group">
-                <label>Experience Level</label>
-                <select
-                value={experience}
-                onChange={(e) => setExperience(e.target.value)}
-                >
-                <option>Beginner</option>
-                <option>Intermediate</option>
-                <option>Advanced</option>
-                </select>
-                </div>
-               <br/><br/>
-               
-               <label>Current Skills</label>
-               <input
-               type="text"
-               placeholder="Python, React, LangChain"
-               value={skills}
-               onChange={(e) => setSkills(e.target.value)}
-                />
-               <br /><br /> 
-               <div className="from-group">
-                <label>Learning Duration (Days)</label>
-                <input
-                type="number"
-                min="1"
-                max="365"
-                value={duration}
-                onChange={(e) => setDuration(e.target.value)}
-                required
-                />
+    } catch (err) {
+      console.error("Copy Error:", err);
+      setCopyMessage("Unable to copy roadmap. Please try again.");
+    }
+  };
 
-               {loading && <p>Sending your request...</p>}
+  // Download learning roadmap as PDF
+  const handleDownloadPDF = async () => {
+    setPdfLoading(true);
+    setPdfMessage("");
 
-                {result && (
-                <div className="result-container">
-               <h3>{result.message}</h3>
+    try {
+      await downloadLearningPlanPDF(learningPlan);
 
-               <h4>Your Personalized Learning Plan</h4>
+      setPdfMessage("PDF downloaded successfully!");
 
-               <div className="markdown-content">
-               <ReactMarkdown>
-               {result.learning_plan}
-               </ReactMarkdown>
-                </div>
-               </div>
-                 )}
+    } catch (err) {
+      console.error("PDF Download Error:", err);
+      setPdfMessage("Unable to download PDF. Please try again.");
 
-              </div>
-             <br /><br />
-             <button type="submit">Generate Learning Plan</button>
-            </form>
+    } finally {
+      setPdfLoading(false);
+    }
+  };
+
+  return (
+    <div className="home-container">
+
+      <h1>AI Personal Learning & Career Coach</h1>
+
+      <p>
+        Generate your personalized AI-powered learning roadmap.
+      </p>
+
+      <form onSubmit={handleSubmit}>
+
+        <label>Career Goal</label>
+        <input
+          type="text"
+          name="career_goal"
+          value={formData.career_goal}
+          onChange={handleChange}
+          placeholder="Example: Python Full Stack Developer"
+          required
+        />
+
+        <label>Experience</label>
+        <input
+          type="text"
+          name="experience"
+          value={formData.experience}
+          onChange={handleChange}
+          placeholder="Example: Beginner"
+          required
+        />
+
+        <label>Current Skills</label>
+        <textarea
+          name="skills"
+          value={formData.skills}
+          onChange={handleChange}
+          placeholder="Example: HTML, CSS, JavaScript, Python"
+          required
+        />
+
+        <label>Duration (Days)</label>
+        <input
+          type="number"
+          name="duration"
+          min="1"
+          max="365"
+          value={formData.duration}
+          onChange={handleChange}
+          required
+        />
+
+        <button type="submit" disabled={loading}>
+          {loading ? "Generating..." : "Generate Learning Plan"}
+        </button>
+
+      </form>
+
+      {error && <p className="error">{error}</p>}
+
+      {message && <h3>{message}</h3>}
+
+      {learningPlan && (
+        <div className="learning-plan">
+
+          <div className="roadmap-header">
+            <h2>Your Personalized Learning Plan</h2>
+
+            <div className="roadmap-actions">
+
+              <button
+                type="button"
+                className="copy-button"
+                onClick={handleCopyRoadmap}
+              >
+                Copy Roadmap
+              </button>
+
+              <button
+                type="button"
+                className="download-button"
+                onClick={handleDownloadPDF}
+                disabled={pdfLoading}
+              >
+                {pdfLoading ? "Generating PDF..." : "Download PDF"}
+              </button>
+
+            </div>
+          </div>
+
+          {copyMessage && (
+            <p className="copy-message">{copyMessage}</p>
+          )}
+
+          {pdfMessage && (
+            <p className="pdf-message">{pdfMessage}</p>
+          )}
+
+          <ReactMarkdown remarkPlugins={[remarkGfm]}>
+            {learningPlan}
+          </ReactMarkdown>
+
         </div>
-    );
-}
+      )}
 
+    </div>
+  );
+}
 
 export default Home;

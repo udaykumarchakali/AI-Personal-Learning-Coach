@@ -14,6 +14,5 @@ export interface LearningRequest {
 
 export async function generateLearningPlan(data: LearningRequest) {
   const response = await API.post("/generate-plan", data);
-
   return response.data;
 }
