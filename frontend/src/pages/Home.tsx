@@ -5,7 +5,8 @@ import remarkGfm from "remark-gfm";
 
 import {
   generateLearningPlan,
-  type LearningRequest
+  downloadLearningPlanPDF,
+  type LearningRequest,
 } from "../services/api";
 
 import "./Home.css";
@@ -22,6 +23,7 @@ function Home() {
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+
   const [copyMessage, setCopyMessage] = useState("");
   const [pdfLoading, setPdfLoading] = useState(false);
   const [pdfMessage, setPdfMessage] = useState("");
@@ -87,7 +89,12 @@ function Home() {
     setPdfMessage("");
 
     try {
-      await downloadLearningPlanPDF(learningPlan);
+      await downloadLearningPlanPDF({
+        learning_plan: learningPlan,
+        career_goal: formData.career_goal,
+        duration: formData.duration,
+        experience: formData.experience,
+      });
 
       setPdfMessage("PDF downloaded successfully!");
 
