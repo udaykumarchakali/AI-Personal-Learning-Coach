@@ -9,6 +9,8 @@ import {
   type LearningRequest,
 } from "../services/api";
 
+import ChatAssistant from "../components/ChatAssistant";
+
 import "./Home.css";
 
 function Home() {
@@ -28,7 +30,10 @@ function Home() {
   const [pdfLoading, setPdfLoading] = useState(false);
   const [pdfMessage, setPdfMessage] = useState("");
 
-  // Handle form input changes
+  // ==========================================
+  // 1. HANDLE FORM INPUT CHANGES
+  // ==========================================
+
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
@@ -40,7 +45,10 @@ function Home() {
     }));
   };
 
-  // Generate learning plan
+  // ==========================================
+  // 2. GENERATE LEARNING PLAN
+  // ==========================================
+
   const handleSubmit = async (
     e: React.FormEvent<HTMLFormElement>
   ) => {
@@ -56,35 +64,69 @@ function Home() {
     try {
       const response = await generateLearningPlan(formData);
 
-      console.log("FastAPI Response:", response);
+      console.log("Learning Plan Response:", response);
 
-      setMessage(response.message);
+      if (
+        typeof response.learning_plan !== "string" ||
+        !response.learning_plan.trim()
+      ) {
+        throw new Error("AI returned an empty learning plan.");
+      }
+
+      setMessage(
+        response.message || "Learning plan generated successfully!"
+      );
+
       setLearningPlan(response.learning_plan);
 
     } catch (err) {
-      console.error("API Error:", err);
-      setError("Failed to generate learning plan. Please try again.");
+      console.error("Learning Plan Error:", err);
+
+      setError(
+        "Failed to generate learning plan. Please try again."
+      );
 
     } finally {
       setLoading(false);
     }
   };
 
-  // Copy learning roadmap
+  // ==========================================
+  // 3. COPY LEARNING ROADMAP
+  // ==========================================
+
   const handleCopyRoadmap = async () => {
+    if (!learningPlan.trim()) {
+      setCopyMessage("No learning roadmap available.");
+      return;
+    }
+
     try {
       await navigator.clipboard.writeText(learningPlan);
 
-      setCopyMessage("Learning roadmap copied successfully!");
+      setCopyMessage(
+        "Learning roadmap copied successfully!"
+      );
 
     } catch (err) {
       console.error("Copy Error:", err);
-      setCopyMessage("Unable to copy roadmap. Please try again.");
+
+      setCopyMessage(
+        "Unable to copy roadmap. Please try again."
+      );
     }
   };
 
-  // Download learning roadmap as PDF
+  // ==========================================
+  // 4. DOWNLOAD LEARNING PLAN AS PDF
+  // ==========================================
+
   const handleDownloadPDF = async () => {
+    if (!learningPlan.trim()) {
+      setPdfMessage("Please generate a learning plan first.");
+      return;
+    }
+
     setPdfLoading(true);
     setPdfMessage("");
 
@@ -100,12 +142,21 @@ function Home() {
 
     } catch (err) {
       console.error("PDF Download Error:", err);
-      setPdfMessage("Unable to download PDF. Please try again.");
+
+      setPdfMessage(
+        err instanceof Error
+          ? err.message
+          : "Unable to download PDF. Please try again."
+      );
 
     } finally {
       setPdfLoading(false);
     }
   };
+
+  // ==========================================
+  // 5. USER INTERFACE
+  // ==========================================
 
   return (
     <div className="home-container">
@@ -116,9 +167,12 @@ function Home() {
         Generate your personalized AI-powered learning roadmap.
       </p>
 
+      {/* Learning Plan Form */}
+
       <form onSubmit={handleSubmit}>
 
         <label>Career Goal</label>
+
         <input
           type="text"
           name="career_goal"
@@ -129,6 +183,7 @@ function Home() {
         />
 
         <label>Experience</label>
+
         <input
           type="text"
           name="experience"
@@ -139,6 +194,7 @@ function Home() {
         />
 
         <label>Current Skills</label>
+
         <textarea
           name="skills"
           value={formData.skills}
@@ -148,6 +204,7 @@ function Home() {
         />
 
         <label>Duration (Days)</label>
+
         <input
           type="number"
           name="duration"
@@ -158,57 +215,107 @@ function Home() {
           required
         />
 
-        <button type="submit" disabled={loading}>
-          {loading ? "Generating..." : "Generate Learning Plan"}
+        <button
+          type="submit"
+          disabled={loading || pdfLoading}
+        >
+          {loading
+            ? "Generating..."
+            : "Generate Learning Plan"}
         </button>
 
       </form>
 
-      {error && <p className="error">{error}</p>}
+      {/* Error Message */}
 
-      {message && <h3>{message}</h3>}
+      {error && (
+        <p className="error">{error}</p>
+      )}
+
+      {/* Success Message */}
+
+      {message && (
+        <h3>{message}</h3>
+      )}
+
+      {/* Generated Learning Plan */}
 
       {learningPlan && (
-        <div className="learning-plan">
+        <>
 
-          <div className="roadmap-header">
-            <h2>Your Personalized Learning Plan</h2>
+          <div className="learning-plan">
 
-            <div className="roadmap-actions">
+            <div className="roadmap-header">
 
-              <button
-                type="button"
-                className="copy-button"
-                onClick={handleCopyRoadmap}
-              >
-                Copy Roadmap
-              </button>
+              <h2>Your Personalized Learning Plan</h2>
 
-              <button
-                type="button"
-                className="download-button"
-                onClick={handleDownloadPDF}
-                disabled={pdfLoading}
-              >
-                {pdfLoading ? "Generating PDF..." : "Download PDF"}
-              </button>
+              <div className="roadmap-actions">
+
+                {/* Copy Button */}
+
+                <button
+                  type="button"
+                  className="copy-button"
+                  onClick={handleCopyRoadmap}
+                  disabled={pdfLoading}
+                >
+                  Copy Roadmap
+                </button>
+
+                {/* PDF Download Button */}
+
+                <button
+                  type="button"
+                  className="download-button"
+                  onClick={handleDownloadPDF}
+                  disabled={pdfLoading}
+                >
+                  {pdfLoading
+                    ? "Generating PDF..."
+                    : "Download PDF"}
+                </button>
+
+              </div>
 
             </div>
+
+            {copyMessage && (
+              <p className="copy-message">
+                {copyMessage}
+              </p>
+            )}
+
+            {pdfMessage && (
+              <p className="pdf-message">
+                {pdfMessage}
+              </p>
+            )}
+
+            {/* Markdown Display */}
+
+            <ReactMarkdown remarkPlugins={[remarkGfm]}>
+              {learningPlan}
+            </ReactMarkdown>
+
           </div>
 
-          {copyMessage && (
-            <p className="copy-message">{copyMessage}</p>
-          )}
+          {/* AI Learning Assistant */}
 
-          {pdfMessage && (
-            <p className="pdf-message">{pdfMessage}</p>
-          )}
+          <div className="chat-assistant-section">
 
-          <ReactMarkdown remarkPlugins={[remarkGfm]}>
-            {learningPlan}
-          </ReactMarkdown>
+            <h2>AI Learning Assistant</h2>
 
-        </div>
+            <p>
+              Ask questions about your generated learning roadmap.
+            </p>
+
+            <ChatAssistant
+              learningContext={learningPlan}
+            />
+
+          </div>
+
+        </>
       )}
 
     </div>

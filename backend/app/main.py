@@ -1,15 +1,17 @@
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from app.routers import pdf
 
+from app.routers import pdf, assistant
 from app.routers.learning import router as learning_router
+
 
 app = FastAPI(
     title="AI Personal Learning Coach API",
     description="AI-powered personalized learning and career coaching application",
     version="1.0.0"
 )
+
 
 # CORS configuration
 app.add_middleware(
@@ -20,9 +22,12 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Register learning router
+
+# Register routers
+app.include_router(assistant.router)
 app.include_router(learning_router)
 app.include_router(pdf.router)
+
 
 @app.get("/")
 def home():

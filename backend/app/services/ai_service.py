@@ -990,23 +990,28 @@ Do not add a project section inside daily lessons.
 ## 1. Career Goal Overview
 
 **Career Goal:**
-Write the user's career goal.
+Write the user's exact career goal.
 
 **Personalized Overview:**
-Explain what the learner will learn and why it matters.
+Explain what the learner will learn, why it matters,
+and how the technologies work together.
 
 **Technologies to Learn:**
-List all relevant technologies as bullet points.
+- List each relevant technology separately.
+- Include only technologies related to the career goal.
+- Avoid duplicate technologies.
 
 **Purpose of Each Technology:**
-Explain the purpose of every technology listed above.
-Every listed technology must have its own explanation.
+- Explain the purpose of every technology listed above.
+- Each technology must have exactly one corresponding explanation.
+- Do not skip any technology.
+- Do not include unrelated technologies.
 
 **Learning Objectives:**
-List at least five clear learning objectives based on
-the user's experience and career goal.
-
-Do not repeat the complete daily roadmap here.
+- List at least five clear learning objectives.
+- Match the user's experience level and career goal.
+- Use specific and practical objectives.
+- Do not repeat the complete daily roadmap here.
 
 ## 2. Day-wise Learning Roadmap
 
@@ -1028,7 +1033,15 @@ Explain the concepts and their importance.
 - Exercise 2
 
 Continue the same structure until Day {duration}.
-Do not add extra days.
+
+IMPORTANT:
+- Do not add extra days.
+- Follow a logical technology learning sequence.
+- Do not repeat the same topics across different days.
+- Include at least two practical exercises per day.
+- Every day must introduce useful learning progress.
+- Day {duration} must be a normal learning day,
+  not automatically a project day.
 
 ## 3. Final Mini Project
 
@@ -1036,11 +1049,13 @@ Do not add extra days.
 Give one meaningful project name.
 
 **Description:**
-Explain the project.
+Explain the project and its purpose.
 
 **Technologies Used:**
-- Relevant technology 1
-- Relevant technology 2
+- Include only relevant technologies.
+- Use technologies covered in the roadmap.
+- Do not duplicate technology names.
+- Do not introduce an unrelated backend framework.
 
 **Features:**
 - Feature 1
@@ -1058,9 +1073,18 @@ Explain the final project result.
 - Outcome 4
 - Outcome 5
 
-Provide at least 5 specific and useful outcomes.
+Provide at least five specific and useful outcomes.
 Connect every outcome to the topics covered.
-Never return placeholder text.
+Avoid repeating the same outcomes.
+
+================ FINAL INSTRUCTIONS ================
+
+- Follow the exact section structure.
+- Do not generate a Final Validation section.
+- Do not repeat the Final Mini Project.
+- Do not repeat the Expected Learning Outcomes.
+- Do not include placeholder text.
+- Return only the completed Markdown roadmap.
 
 ================ FINAL VALIDATION ================
 

@@ -15,48 +15,103 @@ from reportlab.platypus import (
     PageBreak,
 )
 
- 
-# MARKDOWN CONVERSION 
+
+# ==========================================
+# 1. REMOVE EXACT DUPLICATE ROADMAP CONTENT
+# ==========================================
+
+def remove_duplicate_content(markdown_content: str) -> str:
+    """
+    Remove exact repeated roadmap sections.
+
+    This checks repeated top-level Markdown sections.
+    It does not remove repeated individual headings
+    or similar-looking but different content.
+    """
+
+    lines = markdown_content.splitlines()
+
+    seen_sections = set()
+    result = []
+    current_section = []
+    current_heading = None
+
+    def save_section():
+        if not current_section:
+            return
+
+        section_text = "\n".join(current_section).strip()
+
+        if not section_text:
+            return
+
+        normalized = re.sub(r"\s+", " ", section_text).strip().lower()
+
+        if normalized not in seen_sections:
+            seen_sections.add(normalized)
+            result.extend(current_section)
+
+    for line in lines:
+
+        if re.match(r"^# ", line):
+
+            save_section()
+
+            current_section = [line]
+            current_heading = line
+
+        else:
+            current_section.append(line)
+
+    save_section()
+
+    return "\n".join(result).strip()
+
+
+# ==========================================
+# 2. MARKDOWN CONVERSION
+# ==========================================
+
 def convert_markdown_to_reportlab(text: str) -> str:
-    """
-    Convert basic Markdown formatting into ReportLab markup.
-    """
 
     text = escape(text)
 
-    # Convert **bold** into actual bold text
     text = re.sub(
         r"\*\*(.+?)\*\*",
         r"<b>\1</b>",
-        text
+        text,
     )
 
-    # Convert *italic* into actual italic text
     text = re.sub(
         r"(?<!\*)\*([^*]+)\*(?!\*)",
         r"<i>\1</i>",
-        text
+        text,
     )
 
-    # Convert inline code into monospace text
     text = re.sub(
         r"`([^`]+)`",
         r'<font name="Courier">\1</font>',
-        text
+        text,
     )
 
     return text
- 
-# HEADER AND FOOTER 
+
+
+# ==========================================
+# 3. HEADER AND FOOTER
+# ==========================================
+
 def add_page_header_footer(canvas, document):
 
     canvas.saveState()
 
     page_number = canvas.getPageNumber()
 
-    # Title page background
     if page_number == 1:
-        canvas.setFillColor(colors.HexColor("#EAF2F8"))
+
+        canvas.setFillColor(
+            colors.HexColor("#EAF2F8")
+        )
 
         canvas.rect(
             0,
@@ -67,55 +122,58 @@ def add_page_header_footer(canvas, document):
             stroke=0,
         )
 
-    # Header
     canvas.setFont("Helvetica-Bold", 9)
-    canvas.setFillColor(colors.HexColor("#17365D"))
+    canvas.setFillColor(
+        colors.HexColor("#17365D")
+    )
 
     canvas.drawString(
         55,
         A4[1] - 35,
-        "AI Personal Learning & Career Coach"
+        "AI Personal Learning & Career Coach",
     )
 
-    # Header line
-    canvas.setStrokeColor(colors.HexColor("#D5DDE5"))
+    canvas.setStrokeColor(
+        colors.HexColor("#D5DDE5")
+    )
 
     canvas.line(
         55,
         A4[1] - 42,
         A4[0] - 55,
-        A4[1] - 42
+        A4[1] - 42,
     )
 
-    # Footer line
     canvas.line(
         55,
         40,
         A4[0] - 55,
-        40
+        40,
     )
 
-    # Footer text
     canvas.setFont("Helvetica", 8)
-    canvas.setFillColor(colors.HexColor("#555555"))
+    canvas.setFillColor(
+        colors.HexColor("#555555")
+    )
 
     canvas.drawString(
         55,
         27,
-        "Personalized Learning Roadmap"
+        "Personalized Learning Roadmap",
     )
 
     canvas.drawRightString(
         A4[0] - 55,
         27,
-        f"Page {page_number}"
+        f"Page {page_number}",
     )
 
     canvas.restoreState()
 
- 
-# PDF GENERATION
- 
+
+# ==========================================
+# 4. PDF GENERATION
+# ==========================================
 
 def generate_pdf(
     markdown_content: str,
@@ -127,9 +185,16 @@ def generate_pdf(
     if not markdown_content or not markdown_content.strip():
         raise ValueError("Learning plan content is empty.")
 
+    # Remove exact repeated top-level sections.
+    markdown_content = remove_duplicate_content(
+        markdown_content
+    )
+
+    if not markdown_content:
+        raise ValueError("Learning plan content is empty after cleanup.")
+
     buffer = BytesIO()
 
-    # PDF document configuration
     document = SimpleDocTemplate(
         buffer,
         pagesize=A4,
@@ -142,18 +207,16 @@ def generate_pdf(
     )
 
     styles = getSampleStyleSheet()
- 
-    # PROFESSIONAL COLOR THEME 
 
     dark_blue = colors.HexColor("#17365D")
     medium_blue = colors.HexColor("#2874A6")
     grey = colors.HexColor("#555555")
     dark_grey = colors.HexColor("#333333")
- 
-    # PDF TEXT STYLES
- 
 
-    # Main title
+    # ======================================
+    # 5. PDF STYLES
+    # ======================================
+
     title_style = ParagraphStyle(
         "CustomTitle",
         parent=styles["Title"],
@@ -165,7 +228,6 @@ def generate_pdf(
         spaceAfter=20,
     )
 
-    # Subtitle
     subtitle_style = ParagraphStyle(
         "Subtitle",
         parent=styles["Normal"],
@@ -176,7 +238,6 @@ def generate_pdf(
         alignment=TA_CENTER,
     )
 
-    # Title page information heading
     info_heading_style = ParagraphStyle(
         "InfoHeading",
         parent=styles["Heading2"],
@@ -187,7 +248,6 @@ def generate_pdf(
         spaceAfter=10,
     )
 
-    # Title page information
     info_style = ParagraphStyle(
         "Info",
         parent=styles["Normal"],
@@ -197,7 +257,6 @@ def generate_pdf(
         textColor=colors.black,
     )
 
-    # Main roadmap heading (##)
     heading_style = ParagraphStyle(
         "RoadmapHeading",
         parent=styles["Heading2"],
@@ -210,7 +269,6 @@ def generate_pdf(
         keepWithNext=True,
     )
 
-    # Subheading (###)
     subheading_style = ParagraphStyle(
         "RoadmapSubheading",
         parent=styles["Heading3"],
@@ -223,7 +281,6 @@ def generate_pdf(
         keepWithNext=True,
     )
 
-    # Normal paragraph
     normal_style = ParagraphStyle(
         "RoadmapBody",
         parent=styles["BodyText"],
@@ -239,7 +296,6 @@ def generate_pdf(
         keepTogether=True,
     )
 
-    # Bullet points
     bullet_style = ParagraphStyle(
         "RoadmapBullet",
         parent=normal_style,
@@ -247,16 +303,15 @@ def generate_pdf(
         firstLineIndent=-12,
         spaceBefore=2,
         spaceAfter=7,
-        keepTogether=True,
     )
 
- 
-    # BUILD PDF CONTENT
-     
+    # ======================================
+    # 6. BUILD PDF CONTENT
+    # ======================================
 
     story = []
 
-    # PAGE 1: PROFESSIONAL TITLE PAGE
+    # Cover page
 
     story.append(Spacer(1, 1.1 * inch))
 
@@ -299,6 +354,7 @@ def generate_pdf(
     ]
 
     for detail in details:
+
         story.append(
             Paragraph(detail, info_style)
         )
@@ -314,14 +370,13 @@ def generate_pdf(
         )
     )
 
-    # Start learning roadmap on a new page
     story.append(PageBreak())
 
-    
-    # PAGE 2 ONWARDS: LEARNING PLAN
- 
+    # ======================================
+    # 7. MARKDOWN TO PDF CONTENT
+    # ======================================
 
-    lines = markdown_content.split("\n")
+    lines = markdown_content.splitlines()
 
     for line in lines:
 
@@ -331,37 +386,41 @@ def generate_pdf(
             story.append(Spacer(1, 6))
             continue
 
-        # Main heading (#)
         if line.startswith("# "):
 
-            text = convert_markdown_to_reportlab(line[2:])
+            text = convert_markdown_to_reportlab(
+                line[2:]
+            )
 
             story.append(
                 Paragraph(text, title_style)
             )
 
-        # Section heading (##)
         elif line.startswith("## "):
 
-            text = convert_markdown_to_reportlab(line[3:])
+            text = convert_markdown_to_reportlab(
+                line[3:]
+            )
 
             story.append(
                 Paragraph(text, heading_style)
             )
 
-        # Subheading (###)
         elif line.startswith("### "):
 
-            text = convert_markdown_to_reportlab(line[4:])
+            text = convert_markdown_to_reportlab(
+                line[4:]
+            )
 
             story.append(
                 Paragraph(text, subheading_style)
             )
 
-        # Bullet points
-        elif line.startswith("- ") or line.startswith("* "):
+        elif line.startswith(("- ", "* ")):
 
-            text = convert_markdown_to_reportlab(line[2:])
+            text = convert_markdown_to_reportlab(
+                line[2:]
+            )
 
             story.append(
                 Paragraph(
@@ -370,21 +429,17 @@ def generate_pdf(
                 )
             )
 
-        # Normal paragraph
         else:
 
             text = convert_markdown_to_reportlab(line)
 
             story.append(
-                Paragraph(
-                    text,
-                    normal_style,
-                )
+                Paragraph(text, normal_style)
             )
 
-   
-    # GENERATE FINAL PDF
- 
+    # ======================================
+    # 8. GENERATE PDF
+    # ======================================
 
     document.build(
         story,
