@@ -1,0 +1,292 @@
+
+/* ==========================================
+   1. Main Container
+========================================== */
+
+.daily-lesson-container {
+  width: 100%;
+  margin: 30px auto;
+  padding: 25px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+
+/* ==========================================
+   2. Header
+========================================== */
+
+.daily-lesson-header {
+  margin-bottom: 25px;
+}
+
+.daily-lesson-header h2 {
+  font-size: 24px;
+  font-weight: 700;
+  color: #1f2937;
+  margin-bottom: 8px;
+}
+
+.daily-lesson-header p {
+  font-size: 15px;
+  color: #6b7280;
+  margin: 0;
+}
+
+
+/* ==========================================
+   3. Input Form
+========================================== */
+
+.daily-lesson-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.lesson-input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lesson-input-group label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #374151;
+}
+
+.lesson-input-group input {
+  width: 100%;
+  padding: 12px 14px;
+  font-size: 15px;
+  color: #1f2937;
+  background: #ffffff;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  box-sizing: border-box;
+}
+
+.lesson-input-group input:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+
+/* ==========================================
+   4. Generate Button
+========================================== */
+
+.generate-lesson-btn {
+  width: 100%;
+  padding: 13px 18px;
+  background: #2563eb;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 600;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.generate-lesson-btn:hover:not(:disabled) {
+  background: #1d4ed8;
+}
+
+.generate-lesson-btn:disabled {
+  background: #93c5fd;
+  cursor: not-allowed;
+}
+
+
+/* ==========================================
+   5. Error Message
+========================================== */
+
+.lesson-error {
+  margin-top: 20px;
+  padding: 12px 15px;
+  color: #b91c1c;
+  background: #fee2e2;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+
+/* ==========================================
+   6. Loading Message
+========================================== */
+
+.lesson-loading {
+  margin-top: 20px;
+  padding: 15px;
+  text-align: center;
+  color: #1d4ed8;
+  background: #eff6ff;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+
+/* ==========================================
+   7. Generated Lesson
+========================================== */
+
+.generated-lesson {
+  margin-top: 30px;
+  padding: 20px;
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+}
+
+.generated-lesson h3 {
+  margin-top: 0;
+  margin-bottom: 20px;
+  color: #1f2937;
+  font-size: 20px;
+}
+
+
+/* ==========================================
+   8. Markdown Content
+========================================== */
+
+.lesson-markdown {
+  color: #374151;
+  font-size: 15px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+.lesson-markdown h1,
+.lesson-markdown h2,
+.lesson-markdown h3,
+.lesson-markdown h4 {
+  color: #111827;
+  margin-top: 25px;
+  margin-bottom: 12px;
+}
+
+.lesson-markdown h1 {
+  font-size: 26px;
+}
+
+.lesson-markdown h2 {
+  font-size: 21px;
+}
+
+.lesson-markdown h3 {
+  font-size: 18px;
+}
+
+.lesson-markdown p {
+  margin-bottom: 15px;
+}
+
+.lesson-markdown ul,
+.lesson-markdown ol {
+  padding-left: 25px;
+  margin-bottom: 18px;
+}
+
+.lesson-markdown li {
+  margin-bottom: 8px;
+}
+
+.lesson-markdown strong {
+  color: #111827;
+}
+
+
+/* ==========================================
+   9. Code Blocks
+========================================== */
+
+.lesson-markdown pre {
+  padding: 18px;
+  margin: 15px 0;
+  background: #111827;
+  color: #f9fafb;
+  border-radius: 8px;
+  overflow-x: auto;
+}
+
+.lesson-markdown code {
+  font-family: Consolas, Monaco, monospace;
+  font-size: 14px;
+}
+
+.lesson-markdown p code,
+.lesson-markdown li code {
+  padding: 3px 6px;
+  color: #be123c;
+  background: #ffe4e6;
+  border-radius: 4px;
+}
+
+
+/* ==========================================
+   10. Tables
+========================================== */
+
+.lesson-markdown table {
+  width: 100%;
+  margin: 20px 0;
+  border-collapse: collapse;
+  overflow-x: auto;
+}
+
+.lesson-markdown th,
+.lesson-markdown td {
+  padding: 10px 12px;
+  border: 1px solid #d1d5db;
+  text-align: left;
+}
+
+.lesson-markdown th {
+  background: #e5e7eb;
+  font-weight: 600;
+}
+
+
+/* ==========================================
+   11. Mobile Responsive
+========================================== */
+
+@media (max-width: 768px) {
+
+  .daily-lesson-container {
+    padding: 18px;
+    margin: 20px auto;
+  }
+
+  .daily-lesson-header h2 {
+    font-size: 21px;
+  }
+
+  .generated-lesson {
+    padding: 15px;
+  }
+
+  .lesson-markdown {
+    font-size: 14px;
+  }
+
+  .lesson-markdown pre {
+    padding: 12px;
+  }
+
+  .lesson-markdown table {
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+}

@@ -10,6 +10,7 @@ import {
 } from "../services/api";
 
 import ChatAssistant from "../components/ChatAssistant";
+import DailyLesson from "../components/DailyLesson";
 
 import "./Home.css";
 
@@ -310,6 +311,17 @@ function Home() {
             </p>
 
             <ChatAssistant
+              learningContext={learningPlan}
+            />
+
+          </div>
+
+          {/* Daily Learning Lessons */}
+
+          <div className="daily-lesson-section">
+
+            <DailyLesson
+              careerGoal={formData.career_goal}
               learningContext={learningPlan}
             />
 

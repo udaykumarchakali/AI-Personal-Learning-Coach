@@ -6,11 +6,9 @@ import "./ChatAssistant.css";
 
 import { askAssistant } from "../services/api";
 import type { ChatMessage } from "../services/api";
-
-// ==========================================
-// 1. MESSAGE TYPE
-// ==========================================
-
+ 
+//   MESSAGE TYPE
+ 
 interface Message {
   id: number;
   role: "user" | "assistant";

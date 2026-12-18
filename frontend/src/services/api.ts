@@ -15,6 +15,7 @@ const API = axios.create({
 // ==========================================
 
 // Learning Plan
+
 export interface LearningRequest {
   career_goal: string;
   experience: string;
@@ -28,6 +29,7 @@ export interface LearningResponse {
 }
 
 // PDF
+
 export interface PDFRequest {
   learning_plan: string;
   career_goal: string;
@@ -36,6 +38,7 @@ export interface PDFRequest {
 }
 
 // AI Assistant
+
 export interface ChatMessage {
   role: "user" | "assistant";
   content: string;
@@ -49,6 +52,19 @@ export interface AssistantRequest {
 
 export interface AssistantResponse {
   answer: string;
+}
+
+// Daily Learning Lessons
+
+export interface DailyLessonRequest {
+  career_goal: string;
+  day: number;
+  topic: string;
+  learning_context: string;
+}
+
+export interface DailyLessonResponse {
+  lesson: string;
 }
 
 // ==========================================
@@ -87,6 +103,7 @@ export async function downloadLearningPlanPDF(
     );
 
     // Validate PDF response
+
     if (
       !(response.data instanceof Blob) ||
       response.data.size === 0 ||
@@ -96,14 +113,17 @@ export async function downloadLearningPlanPDF(
     }
 
     // Create PDF Blob
+
     const pdfBlob = new Blob([response.data], {
       type: "application/pdf",
     });
 
     // Create download URL
+
     const url = window.URL.createObjectURL(pdfBlob);
 
     // Create download link
+
     const link = document.createElement("a");
     link.href = url;
     link.download = "learning-roadmap.pdf";
@@ -113,6 +133,7 @@ export async function downloadLearningPlanPDF(
     link.remove();
 
     // Release browser memory
+
     window.setTimeout(() => {
       window.URL.revokeObjectURL(url);
     }, 1000);
@@ -170,6 +191,21 @@ export async function askAssistant(
 ): Promise<AssistantResponse> {
   const response = await API.post<AssistantResponse>(
     "/ask-assistant",
+    data
+  );
+
+  return response.data;
+}
+
+// ==========================================
+// GENERATE DAILY LEARNING LESSON
+// ==========================================
+
+export async function generateDailyLesson(
+  data: DailyLessonRequest
+): Promise<DailyLessonResponse> {
+  const response = await API.post<DailyLessonResponse>(
+    "/generate-lesson",
     data
   );
 

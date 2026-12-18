@@ -2,7 +2,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.routers import pdf, assistant
+from app.routers import pdf, assistant, lessons
 from app.routers.learning import router as learning_router
 
 
@@ -27,6 +27,7 @@ app.add_middleware(
 app.include_router(assistant.router)
 app.include_router(learning_router)
 app.include_router(pdf.router)
+app.include_router(lessons.router)
 
 
 @app.get("/")

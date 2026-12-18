@@ -7,22 +7,18 @@ from langchain_core.messages import (
 )
 
 
-# ==========================================
-# 1. Connect to Ollama
-# ==========================================
+ 
+#   Connect to Ollama
+ 
 
 llm = ChatOllama(
     model="qwen2.5:3b",
-    base_url="http://127.0.0.1:11435",
+    base_url="http://127.0.0.1:11434",
     temperature=0.3,
     num_predict=500,
     keep_alive="10m",
-)
-
-
-# ==========================================
-# 2. AI Learning Assistant
-# ==========================================
+) 
+#   AI Learning Assistant
 
 def get_assistant_response(
     question: str,
@@ -58,9 +54,9 @@ Student's Learning Roadmap Context:
         )
     ]
 
-    # ==========================================
-    # 3. Add Previous Conversation
-    # ==========================================
+     
+    #  Add Previous Conversation
+     
 
     if conversation_history:
 
@@ -87,18 +83,16 @@ Student's Learning Roadmap Context:
                     AIMessage(content=content)
                 )
 
-    # ==========================================
-    # 4. Add Current Question
-    # ==========================================
+     
+    #  Add Current Question 
 
     messages.append(
         HumanMessage(content=question.strip())
     )
 
-    # ==========================================
-    # 5. Generate AI Response
-    # ==========================================
-
+     
+    #  Generate AI Response
+    
     try:
         response = llm.invoke(messages)
 
