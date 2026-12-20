@@ -211,3 +211,80 @@ export async function generateDailyLesson(
 
   return response.data;
 }
+
+
+// ==========================================
+// WEEKLY QUIZ
+// ==========================================
+
+export interface QuizRequest {
+  career_goal: string;
+  topic: string;
+  number_of_questions: number;
+}
+
+export interface QuizQuestion {
+  question: string;
+  options: {
+    A: string;
+    B: string;
+    C: string;
+    D: string;
+  };
+}
+
+export interface QuizResponse {
+  quiz_id: string;
+  questions: QuizQuestion[];
+}
+
+export interface QuizSubmitRequest {
+  quiz_id: string;
+  answers: Record<number, "A" | "B" | "C" | "D">;
+}
+
+export interface QuestionResult {
+  question: string;
+  selected_answer: string | null;
+  correct_answer: string;
+  is_correct: boolean;
+  explanation: string;
+}
+
+export interface QuizResultResponse {
+  score: number;
+  total_questions: number;
+  percentage: number;
+  results: QuestionResult[];
+}
+
+// ==========================================
+// GENERATE WEEKLY QUIZ
+// ==========================================
+
+export async function generateQuiz(
+  data: QuizRequest
+): Promise<QuizResponse> {
+  const response = await API.post<QuizResponse>(
+    "/generate-quiz",
+    data
+  );
+
+  return response.data;
+}
+
+
+// ==========================================
+// SUBMIT WEEKLY QUIZ
+// ==========================================
+
+export async function submitQuiz(
+  data: QuizSubmitRequest
+): Promise<QuizResultResponse> {
+  const response = await API.post<QuizResultResponse>(
+    "/submit-quiz",
+    data
+  );
+
+  return response.data;
+}

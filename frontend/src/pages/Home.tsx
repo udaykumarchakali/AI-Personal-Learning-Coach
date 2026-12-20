@@ -11,6 +11,7 @@ import {
 
 import ChatAssistant from "../components/ChatAssistant";
 import DailyLesson from "../components/DailyLesson";
+import WeeklyQuiz from "../components/WeeklyQuiz";
 
 import "./Home.css";
 
@@ -329,6 +330,14 @@ function Home() {
 
         </>
       )}
+
+      {/* AI WEEKLY QUIZ */}
+
+      <div className="weekly-quiz-section">
+
+        <WeeklyQuiz />
+
+      </div>
 
     </div>
   );
