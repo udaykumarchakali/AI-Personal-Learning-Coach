@@ -3,7 +3,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.routers import pdf, assistant, lessons, quiz
 from app.routers.learning import router as learning_router
-
+from app.routers.interview import router as interview_router
 
 app = FastAPI(
     title="AI Personal Learning Coach API",
@@ -28,7 +28,7 @@ app.include_router(learning_router)
 app.include_router(pdf.router)
 app.include_router(lessons.router)
 app.include_router(quiz.router)
-
+app.include_router(interview_router)
 
 @app.get("/")
 def home():

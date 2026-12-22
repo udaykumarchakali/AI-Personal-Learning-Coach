@@ -1,5 +1,10 @@
 
-import { useState } from "react";
+import {
+  useState,
+  type ChangeEvent,
+  type FormEvent,
+} from "react";
+
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
@@ -12,10 +17,12 @@ import {
 import ChatAssistant from "../components/ChatAssistant";
 import DailyLesson from "../components/DailyLesson";
 import WeeklyQuiz from "../components/WeeklyQuiz";
+import MockInterview from "../components/MockInterview";
 
 import "./Home.css";
 
 function Home() {
+  // 1. Form state
   const [formData, setFormData] = useState<LearningRequest>({
     career_goal: "",
     experience: "",
@@ -23,38 +30,34 @@ function Home() {
     duration: 7,
   });
 
+  // 2. Learning plan state
   const [learningPlan, setLearningPlan] = useState("");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
+  // 3. Copy and PDF state
   const [copyMessage, setCopyMessage] = useState("");
   const [pdfLoading, setPdfLoading] = useState(false);
   const [pdfMessage, setPdfMessage] = useState("");
 
-  // ==========================================
-  // 1. HANDLE FORM INPUT CHANGES
-  // ==========================================
-
+  // 4. Handle form changes
   const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+    event: ChangeEvent<
+      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+    >
   ) => {
-    const { name, value } = e.target;
+    const { name, value } = event.target;
 
-    setFormData((prev) => ({
-      ...prev,
+    setFormData((previous) => ({
+      ...previous,
       [name]: name === "duration" ? Number(value) : value,
     }));
   };
 
-  // ==========================================
-  // 2. GENERATE LEARNING PLAN
-  // ==========================================
-
-  const handleSubmit = async (
-    e: React.FormEvent<HTMLFormElement>
-  ) => {
-    e.preventDefault();
+  // 5. Generate learning plan
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
 
     setLoading(true);
     setError("");
@@ -80,23 +83,20 @@ function Home() {
       );
 
       setLearningPlan(response.learning_plan);
-
-    } catch (err) {
+    } catch (err: unknown) {
       console.error("Learning Plan Error:", err);
 
       setError(
-        "Failed to generate learning plan. Please try again."
+        err instanceof Error
+          ? err.message
+          : "Failed to generate learning plan. Please try again."
       );
-
     } finally {
       setLoading(false);
     }
   };
 
-  // ==========================================
-  // 3. COPY LEARNING ROADMAP
-  // ==========================================
-
+  // 6. Copy roadmap
   const handleCopyRoadmap = async () => {
     if (!learningPlan.trim()) {
       setCopyMessage("No learning roadmap available.");
@@ -106,23 +106,14 @@ function Home() {
     try {
       await navigator.clipboard.writeText(learningPlan);
 
-      setCopyMessage(
-        "Learning roadmap copied successfully!"
-      );
-
+      setCopyMessage("Learning roadmap copied successfully!");
     } catch (err) {
       console.error("Copy Error:", err);
-
-      setCopyMessage(
-        "Unable to copy roadmap. Please try again."
-      );
+      setCopyMessage("Unable to copy roadmap. Please try again.");
     }
   };
 
-  // ==========================================
-  // 4. DOWNLOAD LEARNING PLAN AS PDF
-  // ==========================================
-
+  // 7. Download PDF
   const handleDownloadPDF = async () => {
     if (!learningPlan.trim()) {
       setPdfMessage("Please generate a learning plan first.");
@@ -141,8 +132,7 @@ function Home() {
       });
 
       setPdfMessage("PDF downloaded successfully!");
-
-    } catch (err) {
+    } catch (err: unknown) {
       console.error("PDF Download Error:", err);
 
       setPdfMessage(
@@ -150,32 +140,25 @@ function Home() {
           ? err.message
           : "Unable to download PDF. Please try again."
       );
-
     } finally {
       setPdfLoading(false);
     }
   };
 
-  // ==========================================
-  // 5. USER INTERFACE
-  // ==========================================
-
   return (
     <div className="home-container">
-
       <h1>AI Personal Learning & Career Coach</h1>
 
       <p>
         Generate your personalized AI-powered learning roadmap.
       </p>
 
-      {/* Learning Plan Form */}
-
+      {/* Learning Roadmap Form */}
       <form onSubmit={handleSubmit}>
-
-        <label>Career Goal</label>
+        <label htmlFor="career_goal">Career Goal</label>
 
         <input
+          id="career_goal"
           type="text"
           name="career_goal"
           value={formData.career_goal}
@@ -184,20 +167,25 @@ function Home() {
           required
         />
 
-        <label>Experience</label>
+        <label htmlFor="experience">Experience</label>
 
-        <input
-          type="text"
+        <select
+          id="experience"
           name="experience"
           value={formData.experience}
           onChange={handleChange}
-          placeholder="Example: Beginner"
           required
-        />
+        >
+          <option value="">Select Experience</option>
+          <option value="Beginner">Beginner</option>
+          <option value="Intermediate">Intermediate</option>
+          <option value="Advanced">Advanced</option>
+        </select>
 
-        <label>Current Skills</label>
+        <label htmlFor="skills">Current Skills</label>
 
         <textarea
+          id="skills"
           name="skills"
           value={formData.skills}
           onChange={handleChange}
@@ -205,9 +193,10 @@ function Home() {
           required
         />
 
-        <label>Duration (Days)</label>
+        <label htmlFor="duration">Duration (Days)</label>
 
         <input
+          id="duration"
           type="number"
           name="duration"
           min="1"
@@ -221,40 +210,24 @@ function Home() {
           type="submit"
           disabled={loading || pdfLoading}
         >
-          {loading
-            ? "Generating..."
-            : "Generate Learning Plan"}
+          {loading ? "Generating..." : "Generate Learning Plan"}
         </button>
-
       </form>
 
-      {/* Error Message */}
+      {/* Error message */}
+      {error && <p className="error">{error}</p>}
 
-      {error && (
-        <p className="error">{error}</p>
-      )}
-
-      {/* Success Message */}
-
-      {message && (
-        <h3>{message}</h3>
-      )}
+      {/* Success message */}
+      {message && <h3>{message}</h3>}
 
       {/* Generated Learning Plan */}
-
       {learningPlan && (
         <>
-
           <div className="learning-plan">
-
             <div className="roadmap-header">
-
               <h2>Your Personalized Learning Plan</h2>
 
               <div className="roadmap-actions">
-
-                {/* Copy Button */}
-
                 <button
                   type="button"
                   className="copy-button"
@@ -264,81 +237,60 @@ function Home() {
                   Copy Roadmap
                 </button>
 
-                {/* PDF Download Button */}
-
                 <button
                   type="button"
                   className="download-button"
                   onClick={handleDownloadPDF}
                   disabled={pdfLoading}
                 >
-                  {pdfLoading
-                    ? "Generating PDF..."
-                    : "Download PDF"}
+                  {pdfLoading ? "Generating PDF..." : "Download PDF"}
                 </button>
-
               </div>
-
             </div>
 
             {copyMessage && (
-              <p className="copy-message">
-                {copyMessage}
-              </p>
+              <p className="copy-message">{copyMessage}</p>
             )}
 
             {pdfMessage && (
-              <p className="pdf-message">
-                {pdfMessage}
-              </p>
+              <p className="pdf-message">{pdfMessage}</p>
             )}
-
-            {/* Markdown Display */}
 
             <ReactMarkdown remarkPlugins={[remarkGfm]}>
               {learningPlan}
             </ReactMarkdown>
-
           </div>
 
           {/* AI Learning Assistant */}
-
           <div className="chat-assistant-section">
-
             <h2>AI Learning Assistant</h2>
 
             <p>
               Ask questions about your generated learning roadmap.
             </p>
 
-            <ChatAssistant
-              learningContext={learningPlan}
-            />
-
+            <ChatAssistant learningContext={learningPlan} />
           </div>
 
-          {/* Daily Learning Lessons */}
-
+          {/* Daily Lessons */}
           <div className="daily-lesson-section">
-
             <DailyLesson
               careerGoal={formData.career_goal}
               learningContext={learningPlan}
             />
-
           </div>
-
         </>
       )}
 
-      {/* AI WEEKLY QUIZ */}
-
+      {/* Weekly Quiz */}
       <div className="weekly-quiz-section">
-
         <WeeklyQuiz />
-
       </div>
 
+      {/* AI Mock Interview - Only section with voice features */}
+      <div className="mock-interview-section">
+        <MockInterview />
+      </div>
     </div>
   );
 }

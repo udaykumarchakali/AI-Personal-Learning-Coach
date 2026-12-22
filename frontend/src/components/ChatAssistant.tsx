@@ -1,37 +1,24 @@
 
 import { useState } from "react";
 import type { KeyboardEvent } from "react";
-
+import "./Voice.css";
+import { useSpeech } from "../hooks/useSpeech";
 import "./ChatAssistant.css";
 
 import { askAssistant } from "../services/api";
 import type { ChatMessage } from "../services/api";
- 
-//   MESSAGE TYPE
- 
+
 interface Message {
   id: number;
   role: "user" | "assistant";
   content: string;
 }
 
-// ==========================================
-// 2. COMPONENT PROPS
-// ==========================================
-
 interface ChatAssistantProps {
   learningContext: string;
 }
 
-// ==========================================
-// 3. CHAT ASSISTANT COMPONENT
-// ==========================================
-
-function ChatAssistant({
-  learningContext,
-}: ChatAssistantProps) {
-
-  // Store chat messages
+function ChatAssistant({ learningContext }: ChatAssistantProps) {
   const [messages, setMessages] = useState<Message[]>([
     {
       id: 1,
@@ -41,27 +28,24 @@ function ChatAssistant({
     },
   ]);
 
-  // Store user question
   const [question, setQuestion] = useState("");
-
-  // Loading state
   const [loading, setLoading] = useState(false);
-
-  // Error state
   const [error, setError] = useState("");
 
-  // ==========================================
-  // 4. HANDLE SEND MESSAGE
-  // ==========================================
+  const {
+    isListening,
+    speechError,
+    startListening,
+    stopListening,
+    speak,
+    stopSpeaking,
+  } = useSpeech();
 
   const handleSendMessage = async () => {
     const trimmedQuestion = question.trim();
 
-    if (!trimmedQuestion || loading) {
-      return;
-    }
+    if (!trimmedQuestion || loading) return;
 
-    // Prepare previous conversation history
     const conversationHistory: ChatMessage[] = messages
       .slice(1)
       .map((message) => ({
@@ -69,64 +53,40 @@ function ChatAssistant({
         content: message.content,
       }));
 
-    // Create user message
     const userMessage: Message = {
       id: Date.now(),
       role: "user",
       content: trimmedQuestion,
     };
 
-    // Display user message
-    setMessages((previousMessages) => [
-      ...previousMessages,
-      userMessage,
-    ]);
-
-    // Clear input
+    setMessages((previous) => [...previous, userMessage]);
     setQuestion("");
-
-    // Clear previous error
     setError("");
-
-    // Start loading
     setLoading(true);
 
     try {
-      // Call FastAPI AI Assistant
       const response = await askAssistant({
         question: trimmedQuestion,
         conversation_history: conversationHistory,
         learning_context: learningContext,
       });
 
-      // Create AI response
       const aiMessage: Message = {
         id: Date.now() + 1,
         role: "assistant",
         content: response.answer,
       };
 
-      // Display AI response
-      setMessages((previousMessages) => [
-        ...previousMessages,
-        aiMessage,
-      ]);
-
+      setMessages((previous) => [...previous, aiMessage]);
     } catch (error) {
       console.error("AI Assistant Error:", error);
-
       setError(
         "Unable to get an AI response. Please check your backend and try again."
       );
-
     } finally {
       setLoading(false);
     }
   };
-
-  // ==========================================
-  // 5. HANDLE ENTER KEY
-  // ==========================================
 
   const handleKeyDown = (
     event: KeyboardEvent<HTMLTextAreaElement>
@@ -137,15 +97,19 @@ function ChatAssistant({
     }
   };
 
-  // ==========================================
-  // 6. USER INTERFACE
-  // ==========================================
+  const handleVoiceInput = () => {
+    if (isListening) {
+      stopListening();
+      return;
+    }
+
+    startListening((spokenText) => {
+      setQuestion(spokenText);
+    });
+  };
 
   return (
     <div className="chat-container">
-
-      {/* Chat Header */}
-
       <div className="chat-header">
         <div>
           <h2>AI Learning Assistant</h2>
@@ -157,88 +121,94 @@ function ChatAssistant({
         </span>
       </div>
 
-      {/* Chat Messages */}
-
       <div className="chat-messages">
-
         {messages.map((message) => (
           <div
             key={message.id}
             className={`message-row ${message.role}`}
           >
             <div className="message-content">
-
               <span className="message-role">
-                {message.role === "user"
-                  ? "You"
-                  : "AI Assistant"}
+                {message.role === "user" ? "You" : "AI Assistant"}
               </span>
 
               <div className="message-bubble">
                 {message.content}
               </div>
 
+              {message.role === "assistant" && (
+                <button
+                  type="button"
+                  className="voice-button"
+                  onClick={() => speak(message.content)}
+                >
+                  🔊 Read Response
+                </button>
+              )}
             </div>
           </div>
         ))}
 
-        {/* Loading Message */}
-
         {loading && (
           <div className="message-row assistant">
             <div className="message-content">
-
-              <span className="message-role">
-                AI Assistant
-              </span>
-
+              <span className="message-role">AI Assistant</span>
               <div className="message-bubble">
                 Thinking... Please wait.
               </div>
-
             </div>
           </div>
         )}
 
-        {/* Error Message */}
-
-        {error && (
-          <p className="chat-error">
-            {error}
-          </p>
-        )}
-
+        {error && <p className="chat-error">{error}</p>}
       </div>
 
-      {/* Chat Input */}
-
       <div className="chat-input-container">
-
         <textarea
           value={question}
-          onChange={(event) =>
-            setQuestion(event.target.value)
-          }
+          onChange={(event) => setQuestion(event.target.value)}
           onKeyDown={handleKeyDown}
           placeholder="Ask your learning question..."
           rows={2}
           disabled={loading}
         />
 
-        <button
-          type="button"
-          onClick={handleSendMessage}
-          disabled={!question.trim() || loading}
-        >
-          {loading ? "Thinking..." : "Send"}
-        </button>
+        <div className="chat-voice-actions">
+          <button
+            type="button"
+            onClick={handleVoiceInput}
+            disabled={loading}
+          >
+            {isListening ? "⏹ Stop Mic" : "🎤 Speak Question"}
+          </button>
 
+          <button
+            type="button"
+            onClick={handleSendMessage}
+            disabled={!question.trim() || loading}
+          >
+            {loading ? "Thinking..." : "Send"}
+          </button>
+
+          <button type="button" onClick={stopSpeaking}>
+            Stop Voice
+          </button>
+        </div>
       </div>
+
+      {speechError && (
+        <p className="chat-error">{speechError}</p>
+      )}
+
+      {isListening && (
+        <p className="chat-hint">
+          Listening... Speak your question.
+        </p>
+      )}
 
       <p className="chat-hint">
         Press Enter to send. Use Shift + Enter for a new line.
       </p>
-
     </div>
   );
 }

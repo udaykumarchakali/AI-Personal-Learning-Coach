@@ -288,3 +288,76 @@ export async function submitQuiz(
 
   return response.data;
 }
+
+
+// ==========================================
+// AI MOCK INTERVIEW TYPES
+// ==========================================
+
+export interface InterviewRequest {
+  career_goal: string;
+  topic: string;
+  experience: string;
+  number_of_questions: number;
+}
+
+export interface InterviewQuestion {
+  question_id: number;
+  question: string;
+}
+
+export interface InterviewResponse {
+  message: string;
+  interview_id: string;
+  questions: InterviewQuestion[];
+}
+
+export interface InterviewAnswer {
+  question_id: number;
+  answer: string;
+}
+
+export interface SubmitInterviewRequest {
+  interview_id: string;
+  answers: InterviewAnswer[];
+}
+
+export interface InterviewResult {
+  question_id: number;
+  question: string;
+  selected_answer: string;
+  score: number;
+  strengths: string;
+  improvements: string;
+  suggested_answer: string;
+}
+
+export interface InterviewEvaluationResponse {
+  message: string;
+  interview_id: string;
+  career_goal: string;
+  topic: string;
+  score: number;
+  total_questions: number;
+  percentage: number;
+  results: InterviewResult[];
+}
+
+// ==========================================
+// AI MOCK INTERVIEW API FUNCTIONS
+// ==========================================
+
+export const generateInterview = async (
+  data: InterviewRequest
+): Promise<InterviewResponse> => {
+  const response = await API.post("/generate-interview", data);
+  return response.data;
+};
+
+export const submitInterview = async (
+  data: SubmitInterviewRequest
+): Promise<InterviewEvaluationResponse> => {
+  const response = await API.post("/submit-interview", data);
+  return response.data;
+};
+

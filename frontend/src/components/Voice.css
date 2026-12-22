@@ -1,0 +1,252 @@
+
+.voice-interview-panel {
+  margin: 25px 0;
+  padding: 28px 20px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #111827, #1e293b);
+  color: white;
+  text-align: center;
+  overflow: hidden;
+}
+
+.voice-panel-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.voice-panel-heading h3 {
+  color: white;
+  margin: 0;
+}
+
+.voice-interview-panel p {
+  color: #cbd5e1;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.voice-live-indicator {
+  padding: 6px 11px;
+  border-radius: 20px;
+  background: rgba(59, 130, 246, 0.15);
+  color: #93c5fd;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.voice-mic-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 35px 0 25px;
+}
+
+.voice-mic-button {
+  position: relative;
+  width: 88px;
+  height: 88px;
+  border: 3px solid rgba(255, 255, 255, 0.15);
+  border-radius: 50%;
+  background: linear-gradient(145deg, #6366f1, #2563eb);
+  color: white;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  box-shadow:
+    0 0 20px rgba(59, 130, 246, 0.4),
+    inset 0 0 15px rgba(255, 255, 255, 0.15);
+  transition: transform 0.25s ease, background 0.25s ease;
+}
+
+.voice-mic-button:hover {
+  transform: scale(1.08);
+}
+
+.voice-mic-button svg {
+  width: 36px;
+  height: 36px;
+}
+
+.voice-mic-button.listening {
+  background: linear-gradient(145deg, #f43f5e, #be123c);
+  box-shadow: 0 0 30px rgba(244, 63, 94, 0.6);
+  animation: mic-pulse 1.2s infinite;
+}
+
+.voice-mic-button.listening::before,
+.voice-mic-button.listening::after {
+  content: "";
+  position: absolute;
+  inset: -10px;
+  border: 2px solid rgba(251, 113, 133, 0.7);
+  border-radius: 50%;
+  animation: mic-ring 1.5s infinite;
+  pointer-events: none;
+}
+
+.voice-mic-button.listening::after {
+  animation-delay: 0.7s;
+}
+
+.voice-mic-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@keyframes mic-pulse {
+  0%, 100% {
+    box-shadow: 0 0 18px rgba(244, 63, 94, 0.4);
+  }
+
+  50% {
+    box-shadow: 0 0 38px rgba(244, 63, 94, 0.85);
+  }
+}
+
+@keyframes mic-ring {
+  0% {
+    transform: scale(0.85);
+    opacity: 1;
+  }
+
+  100% {
+    transform: scale(1.55);
+    opacity: 0;
+  }
+}
+
+.voice-status-text {
+  min-height: 22px;
+  color: #bfdbfe;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.voice-wave {
+  height: 35px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  margin: 12px 0;
+}
+
+.voice-wave span {
+  display: block;
+  width: 5px;
+  height: 10px;
+  border-radius: 10px;
+  background: #60a5fa;
+  animation: sound-wave 0.7s ease-in-out infinite alternate;
+}
+
+.voice-wave span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.voice-wave span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+.voice-wave span:nth-child(4) {
+  animation-delay: 0.45s;
+}
+
+.voice-wave span:nth-child(5) {
+  animation-delay: 0.6s;
+}
+
+@keyframes sound-wave {
+  from {
+    height: 7px;
+  }
+
+  to {
+    height: 30px;
+  }
+}
+
+.voice-control-row {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.voice-control-button {
+  padding: 10px 16px;
+  border: 1px solid #475569;
+  border-radius: 10px;
+  color: white;
+  background: #334155;
+  cursor: pointer;
+  font-size: 13px;
+  transition: background 0.2s ease;
+}
+
+.voice-control-button:hover {
+  background: #475569;
+}
+
+.voice-control-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.answer-section {
+  margin-top: 22px;
+}
+
+.answer-section label {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.answer-hint {
+  color: #64748b;
+  font-size: 13px;
+  margin-bottom: 10px;
+}
+
+.voice-answer-box {
+  width: 100%;
+  min-height: 140px;
+  box-sizing: border-box;
+  padding: 15px;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 15px;
+  line-height: 1.6;
+  resize: vertical;
+  outline: none;
+  background: white;
+  color: #1e293b;
+}
+
+.voice-answer-box:focus {
+  border-color: #6366f1;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+}
+
+@media (max-width: 600px) {
+  .voice-interview-panel {
+    padding: 20px 14px;
+  }
+
+  .voice-mic-button {
+    width: 76px;
+    height: 76px;
+  }
+
+  .voice-panel-heading {
+    justify-content: center;
+  }
+}
