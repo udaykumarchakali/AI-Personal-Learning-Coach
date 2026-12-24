@@ -213,3 +213,4 @@ def submit_quiz(request: QuizSubmitRequest):
         percentage=round(percentage, 2),
         results=results
     )
+

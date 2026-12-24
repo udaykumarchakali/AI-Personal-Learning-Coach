@@ -14,7 +14,7 @@ import "./WeeklyQuiz.css";
 
 function WeeklyQuiz() {
   // ==========================================
-  // STATE MANAGEMENT
+  // 1. STATE MANAGEMENT
   // ==========================================
 
   const [formData, setFormData] = useState<QuizRequest>({
@@ -38,7 +38,7 @@ function WeeklyQuiz() {
   const [showSettings, setShowSettings] = useState(false);
 
   // ==========================================
-  // HANDLE FORM INPUT CHANGES
+  // 2. HANDLE FORM INPUT CHANGES
   // ==========================================
 
   function handleInputChange(
@@ -56,7 +56,7 @@ function WeeklyQuiz() {
   }
 
   // ==========================================
-  // GENERATE QUIZ
+  // 3. GENERATE QUIZ
   // ==========================================
 
   async function handleGenerateQuiz() {
@@ -104,24 +104,22 @@ function WeeklyQuiz() {
       setShowSettings(false);
 
       setSuccessMessage("Quiz generated successfully!");
-
-    } catch (error) {
-      console.error("Quiz Generation Error:", error);
+    } catch (err: unknown) {
+      console.error("Quiz Generation Error:", err);
 
       setError(
-        error instanceof Error
-          ? error.message
+        err instanceof Error
+          ? err.message
           : "Unable to generate quiz. Please try again."
       );
-
     } finally {
       setLoading(false);
     }
   }
 
   // ==========================================
-  // GENERATE NEW QUESTIONS
-  // Keeps the current settings.
+  // 4. GENERATE NEW QUESTIONS
+  // Keeps current settings.
   // ==========================================
 
   function handleGenerateNewQuestions() {
@@ -129,7 +127,7 @@ function WeeklyQuiz() {
   }
 
   // ==========================================
-  // CHANGE QUIZ SETTINGS
+  // 5. CHANGE QUIZ SETTINGS
   // ==========================================
 
   function handleChangeSettings() {
@@ -139,7 +137,7 @@ function WeeklyQuiz() {
   }
 
   // ==========================================
-  // CANCEL SETTINGS
+  // 6. CANCEL SETTINGS
   // ==========================================
 
   function handleCancelSettings() {
@@ -149,7 +147,7 @@ function WeeklyQuiz() {
   }
 
   // ==========================================
-  // HANDLE ANSWER SELECTION
+  // 7. HANDLE ANSWER SELECTION
   // ==========================================
 
   function handleAnswerChange(
@@ -163,7 +161,7 @@ function WeeklyQuiz() {
   }
 
   // ==========================================
-  // SUBMIT QUIZ AND SAVE PROGRESS
+  // 8. SUBMIT QUIZ AND SAVE PROGRESS
   // ==========================================
 
   async function handleSubmitQuiz() {
@@ -186,6 +184,7 @@ function WeeklyQuiz() {
       console.log("Submitting Quiz ID:", quiz.quiz_id);
       console.log("Submitting Answers:", answers);
 
+      // Submit quiz answers to backend
       const response = await submitQuiz({
         quiz_id: quiz.quiz_id,
         answers,
@@ -193,11 +192,11 @@ function WeeklyQuiz() {
 
       // Display quiz result
       setQuizResult(response);
-
       setSuccessMessage("Quiz submitted successfully!");
 
-      // Save quiz progress separately.
-      // A progress-saving error should not undo quiz submission.
+      console.log("Quiz Result:", response);
+
+      // Save quiz progress separately
       try {
         await saveQuizProgress(
           formData.topic.trim(),
@@ -207,7 +206,6 @@ function WeeklyQuiz() {
         );
 
         console.log("Quiz progress saved successfully!");
-
       } catch (progressError) {
         console.error("Quiz Progress Save Error:", progressError);
 
@@ -215,25 +213,22 @@ function WeeklyQuiz() {
           "Quiz submitted successfully, but progress could not be saved. Please try again later."
         );
       }
-
-    } catch (error) {
-      console.error("Quiz Submission Error:", error);
+    } catch (err: unknown) {
+      console.error("Quiz Submission Error:", err);
 
       setError(
-        error instanceof Error
-          ? error.message
+        err instanceof Error
+          ? err.message
           : "Unable to submit quiz. Please try again."
       );
-
     } finally {
       setLoading(false);
     }
   }
 
   // ==========================================
-  // RESET QUIZ
-  // Keep the same quiz and quiz ID.
-  // Clear only answers and results.
+  // 9. RESET QUIZ
+  // Keeps the same quiz and quiz ID.
   // ==========================================
 
   function handleResetQuiz() {
@@ -244,11 +239,13 @@ function WeeklyQuiz() {
   }
 
   // ==========================================
-  // RENDER UI
+  // 10. RENDER UI
   // ==========================================
 
   return (
     <div className="weekly-quiz-container">
+
+      {/* HEADER */}
 
       <div className="weekly-quiz-header">
         <h2>AI Weekly Quiz</h2>

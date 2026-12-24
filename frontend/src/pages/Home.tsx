@@ -160,12 +160,7 @@ function Home() {
     setPdfMessage("");
 
     try {
-      await downloadLearningPlanPDF({
-        learning_plan: learningPlan,
-        career_goal: formData.career_goal,
-        duration: formData.duration,
-        experience: formData.experience,
-      });
+      await downloadLearningPlanPDF(learningPlan);
 
       setPdfMessage("PDF downloaded successfully!");
     } catch (err: unknown) {

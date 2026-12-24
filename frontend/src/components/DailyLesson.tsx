@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -20,11 +19,12 @@ function DailyLesson({
   careerGoal,
   learningContext,
 }: DailyLessonProps) {
-  // 1. Component States
+  // ==========================================
+  // 1. COMPONENT STATES
+  // ==========================================
 
   const [day, setDay] = useState<number>(1);
   const [topic, setTopic] = useState<string>("");
-
   const [lesson, setLesson] = useState<string>("");
 
   const [loading, setLoading] = useState<boolean>(false);
@@ -33,7 +33,9 @@ function DailyLesson({
   const [completed, setCompleted] = useState<boolean>(false);
   const [savingProgress, setSavingProgress] = useState<boolean>(false);
 
-  // 2. Generate Daily Lesson
+  // ==========================================
+  // 2. GENERATE DAILY LESSON
+  // ==========================================
 
   const handleGenerateLesson = async () => {
     if (!careerGoal.trim()) {
@@ -46,7 +48,7 @@ function DailyLesson({
       return;
     }
 
-    if (day < 1 || day > 365) {
+    if (!Number.isInteger(day) || day < 1 || day > 365) {
       setError("Please enter a learning day between 1 and 365.");
       return;
     }
@@ -78,7 +80,9 @@ function DailyLesson({
     }
   };
 
-  // 3. Mark Lesson as Completed
+  // ==========================================
+  // 3. SAVE LESSON PROGRESS
+  // ==========================================
 
   const handleMarkCompleted = async () => {
     if (!lesson || !topic.trim() || completed || savingProgress) {
@@ -89,9 +93,13 @@ function DailyLesson({
       setSavingProgress(true);
       setError("");
 
+      // Save lesson progress to backend
+
       await saveLessonProgress(topic.trim());
 
       setCompleted(true);
+
+      console.log("Lesson progress saved successfully!");
     } catch (err: unknown) {
       console.error("Save Lesson Progress Error:", err);
 
@@ -103,11 +111,12 @@ function DailyLesson({
     }
   };
 
-  // 4. UI
+  // ==========================================
+  // 4. FRONTEND UI
+  // ==========================================
 
   return (
     <div className="daily-lesson-container">
-
       <div className="daily-lesson-header">
         <h2>Daily Learning Lessons</h2>
 
@@ -119,7 +128,6 @@ function DailyLesson({
       {/* Lesson Input Form */}
 
       <div className="daily-lesson-form">
-
         <div className="lesson-input-group">
           <label htmlFor="lesson-day">
             Select Learning Day
@@ -161,7 +169,6 @@ function DailyLesson({
             ? "Generating Lesson..."
             : "Generate Daily Lesson"}
         </button>
-
       </div>
 
       {/* Error Message */}
@@ -184,7 +191,6 @@ function DailyLesson({
 
       {lesson && (
         <div className="generated-lesson">
-
           <h3>Your Generated Lesson</h3>
 
           <div className="lesson-markdown">
@@ -196,7 +202,6 @@ function DailyLesson({
           {/* Mark as Completed Button */}
 
           <div className="lesson-completion-section">
-
             <button
               type="button"
               className="complete-lesson-btn"
@@ -215,12 +220,9 @@ function DailyLesson({
                 Lesson completed! Your progress has been saved.
               </p>
             )}
-
           </div>
-
         </div>
       )}
-
     </div>
   );
 }
