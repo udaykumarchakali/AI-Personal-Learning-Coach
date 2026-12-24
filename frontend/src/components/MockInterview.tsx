@@ -4,9 +4,10 @@ import { useEffect, useState, type ChangeEvent } from "react";
 import {
   generateInterview,
   submitInterview,
+  saveInterviewProgress,
   type InterviewRequest,
   type InterviewResponse,
-  type InterviewEvaluationResponse,
+  type InterviewResultResponse,
   type InterviewAnswer,
 } from "../services/api";
 
@@ -32,7 +33,7 @@ function MockInterview() {
 
   // 3. Evaluation state
   const [evaluation, setEvaluation] =
-    useState<InterviewEvaluationResponse | null>(null);
+    useState<InterviewResultResponse | null>(null);
 
   // 4. UI state
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
@@ -59,7 +60,7 @@ function MockInterview() {
       (item) => item.question_id === currentQuestion?.question_id
     )?.answer || "";
 
-  // 8. Automatically read the current question
+  // 8. Automatically read current question
   useEffect(() => {
     if (currentQuestion?.question && !evaluation) {
       speak(currentQuestion.question);
@@ -209,7 +210,7 @@ function MockInterview() {
     setCurrentQuestionIndex((previous) => previous + 1);
   };
 
-  // 16. Submit interview
+  // 16. Submit interview and save progress
   const handleSubmitInterview = async () => {
     if (!interview || loading || isListening) return;
 
@@ -234,8 +235,30 @@ function MockInterview() {
         answers,
       });
 
+      // Display evaluation result
       setEvaluation(response);
       setMessage("Interview evaluated successfully!");
+
+      // Save interview progress separately
+      try {
+        await saveInterviewProgress(
+          formData.topic.trim(),
+          response.score,
+          response.total_questions,
+          response.percentage
+        );
+
+        console.log("Interview progress saved successfully!");
+      } catch (progressError) {
+        console.error(
+          "Interview Progress Save Error:",
+          progressError
+        );
+
+        setError(
+          "Interview evaluated successfully, but progress could not be saved."
+        );
+      }
     } catch (err: unknown) {
       console.error("Submit Interview Error:", err);
 
@@ -335,6 +358,7 @@ function MockInterview() {
               value={formData.career_goal}
               onChange={handleChange}
               placeholder="Enter your career goal"
+              disabled={loading}
             />
           </div>
 
@@ -347,6 +371,7 @@ function MockInterview() {
               value={formData.topic}
               onChange={handleChange}
               placeholder="Enter interview topic"
+              disabled={loading}
             />
           </div>
 
@@ -357,6 +382,7 @@ function MockInterview() {
               name="experience"
               value={formData.experience}
               onChange={handleChange}
+              disabled={loading}
             >
               <option value="Beginner">Beginner</option>
               <option value="Intermediate">Intermediate</option>
@@ -371,6 +397,7 @@ function MockInterview() {
               name="number_of_questions"
               value={formData.number_of_questions}
               onChange={handleChange}
+              disabled={loading}
             >
               <option value={5}>5 Questions</option>
               <option value={10}>10 Questions</option>

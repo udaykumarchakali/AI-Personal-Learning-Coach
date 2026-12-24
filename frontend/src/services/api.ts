@@ -2,42 +2,81 @@
 import axios from "axios";
 
 // ==========================================
-// API CONFIGURATION
+// 1. AXIOS INSTANCE
 // ==========================================
 
 const API = axios.create({
   baseURL: "http://127.0.0.1:8000",
-  timeout: 600000, // 10 minutes
+  timeout: 600000,
+  headers: {
+    "Content-Type": "application/json",
+  },
 });
 
 // ==========================================
-// REQUEST AND RESPONSE TYPES
+// 2. LEARNING ROADMAP
 // ==========================================
 
-// Learning Plan
-
-export interface LearningRequest {
+export interface LearningPlanRequest {
   career_goal: string;
   experience: string;
-  skills: string;
+  skills: string[];
   duration: number;
 }
 
-export interface LearningResponse {
+export interface LearningPlanResponse {
   message: string;
   learning_plan: string;
 }
 
-// PDF
+export const generateLearningPlan = async (
+  data: LearningPlanRequest
+): Promise<LearningPlanResponse> => {
+  const response = await API.post<LearningPlanResponse>(
+    "/generate-plan",
+    data
+  );
+  return response.data;
+};
 
-export interface PDFRequest {
-  learning_plan: string;
-  career_goal: string;
-  duration: number;
-  experience: string;
-}
+// ==========================================
+// 3. PDF GENERATION
+// ==========================================
 
-// AI Assistant
+export const generatePDF = async (
+  learningPlan: string
+): Promise<Blob> => {
+  const response = await API.post(
+    "/generate-pdf",
+    { learning_plan: learningPlan },
+    { responseType: "blob" }
+  );
+
+  return response.data;
+};
+
+// Download Learning Plan PDF
+export const downloadLearningPlanPDF = async (
+  learningPlan: string
+): Promise<void> => {
+  const pdfBlob = await generatePDF(learningPlan);
+
+  const pdfUrl = window.URL.createObjectURL(pdfBlob);
+
+  const link = document.createElement("a");
+  link.href = pdfUrl;
+  link.download = "AI-Learning-Roadmap.pdf";
+
+  document.body.appendChild(link);
+  link.click();
+
+  document.body.removeChild(link);
+  window.URL.revokeObjectURL(pdfUrl);
+};
+
+// ==========================================
+// 4. AI LEARNING ASSISTANT
+// ==========================================
 
 export interface ChatMessage {
   role: "user" | "assistant";
@@ -54,7 +93,19 @@ export interface AssistantResponse {
   answer: string;
 }
 
-// Daily Learning Lessons
+export const askAssistant = async (
+  data: AssistantRequest
+): Promise<AssistantResponse> => {
+  const response = await API.post<AssistantResponse>(
+    "/ask-assistant",
+    data
+  );
+  return response.data;
+};
+
+// ==========================================
+// 5. DAILY LESSONS
+// ==========================================
 
 export interface DailyLessonRequest {
   career_goal: string;
@@ -64,157 +115,22 @@ export interface DailyLessonRequest {
 }
 
 export interface DailyLessonResponse {
+  message: string;
   lesson: string;
 }
 
-// ==========================================
-// GENERATE LEARNING PLAN
-// ==========================================
-
-export async function generateLearningPlan(
-  data: LearningRequest
-): Promise<LearningResponse> {
-  const response = await API.post<LearningResponse>(
-    "/generate-plan",
-    data
-  );
-
-  return response.data;
-}
-
-// ==========================================
-// DOWNLOAD LEARNING PLAN AS PDF
-// ==========================================
-
-export async function downloadLearningPlanPDF(
-  data: PDFRequest
-): Promise<void> {
-  if (!data.learning_plan.trim()) {
-    throw new Error("Learning plan is empty.");
-  }
-
-  try {
-    const response = await API.post<Blob>(
-      "/generate-pdf",
-      data,
-      {
-        responseType: "blob",
-      }
-    );
-
-    // Validate PDF response
-
-    if (
-      !(response.data instanceof Blob) ||
-      response.data.size === 0 ||
-      response.data.type !== "application/pdf"
-    ) {
-      throw new Error("Server did not return a valid PDF.");
-    }
-
-    // Create PDF Blob
-
-    const pdfBlob = new Blob([response.data], {
-      type: "application/pdf",
-    });
-
-    // Create download URL
-
-    const url = window.URL.createObjectURL(pdfBlob);
-
-    // Create download link
-
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "learning-roadmap.pdf";
-
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-
-    // Release browser memory
-
-    window.setTimeout(() => {
-      window.URL.revokeObjectURL(url);
-    }, 1000);
-
-  } catch (error) {
-    console.error("PDF Download Error:", error);
-
-    if (axios.isAxiosError(error)) {
-      if (error.response) {
-        const responseData = error.response.data;
-
-        if (responseData instanceof Blob) {
-          const errorText = await responseData.text();
-
-          let errorMessage = errorText;
-
-          try {
-            const errorData = JSON.parse(errorText);
-            errorMessage =
-              errorData.detail || "PDF generation failed.";
-          } catch (parseError) {
-            if (!(parseError instanceof SyntaxError)) {
-              throw parseError;
-            }
-          }
-
-          throw new Error(errorMessage, {
-            cause: error,
-          });
-        }
-
-        throw new Error("PDF generation failed.", {
-          cause: error,
-        });
-      }
-
-      throw new Error(
-        "Unable to connect to the backend server.",
-        {
-          cause: error,
-        }
-      );
-    }
-
-    throw error;
-  }
-}
-
-// ==========================================
-// AI LEARNING ASSISTANT
-// ==========================================
-
-export async function askAssistant(
-  data: AssistantRequest
-): Promise<AssistantResponse> {
-  const response = await API.post<AssistantResponse>(
-    "/ask-assistant",
-    data
-  );
-
-  return response.data;
-}
-
-// ==========================================
-// GENERATE DAILY LEARNING LESSON
-// ==========================================
-
-export async function generateDailyLesson(
+export const generateDailyLesson = async (
   data: DailyLessonRequest
-): Promise<DailyLessonResponse> {
+): Promise<DailyLessonResponse> => {
   const response = await API.post<DailyLessonResponse>(
     "/generate-lesson",
     data
   );
-
   return response.data;
-}
-
+};
 
 // ==========================================
-// WEEKLY QUIZ
+// 6. WEEKLY QUIZ
 // ==========================================
 
 export interface QuizRequest {
@@ -238,12 +154,12 @@ export interface QuizResponse {
   questions: QuizQuestion[];
 }
 
-export interface QuizSubmitRequest {
+export interface SubmitQuizRequest {
   quiz_id: string;
   answers: Record<number, "A" | "B" | "C" | "D">;
 }
 
-export interface QuestionResult {
+export interface QuizQuestionResult {
   question: string;
   selected_answer: string | null;
   correct_answer: string;
@@ -255,43 +171,31 @@ export interface QuizResultResponse {
   score: number;
   total_questions: number;
   percentage: number;
-  results: QuestionResult[];
+  results: QuizQuestionResult[];
 }
 
-// ==========================================
-// GENERATE WEEKLY QUIZ
-// ==========================================
-
-export async function generateQuiz(
+export const generateQuiz = async (
   data: QuizRequest
-): Promise<QuizResponse> {
+): Promise<QuizResponse> => {
   const response = await API.post<QuizResponse>(
     "/generate-quiz",
     data
   );
-
   return response.data;
-}
+};
 
-
-// ==========================================
-// SUBMIT WEEKLY QUIZ
-// ==========================================
-
-export async function submitQuiz(
-  data: QuizSubmitRequest
-): Promise<QuizResultResponse> {
+export const submitQuiz = async (
+  data: SubmitQuizRequest
+): Promise<QuizResultResponse> => {
   const response = await API.post<QuizResultResponse>(
     "/submit-quiz",
     data
   );
-
   return response.data;
-}
-
+};
 
 // ==========================================
-// AI MOCK INTERVIEW TYPES
+// 7. AI MOCK INTERVIEW
 // ==========================================
 
 export interface InterviewRequest {
@@ -309,6 +213,8 @@ export interface InterviewQuestion {
 export interface InterviewResponse {
   message: string;
   interview_id: string;
+  career_goal: string;
+  topic: string;
   questions: InterviewQuestion[];
 }
 
@@ -322,17 +228,26 @@ export interface SubmitInterviewRequest {
   answers: InterviewAnswer[];
 }
 
-export interface InterviewResult {
+export interface InterviewQuestionResult {
   question_id: number;
   question: string;
+
+  // Selected answer provided by the user
   selected_answer: string;
+
+  // Score for this question
   score: number;
-  strengths: string;
-  improvements: string;
-  suggested_answer: string;
+
+  // Feedback and evaluation
+  feedback?: string;
+  strengths: string[];
+  improvements: string[];
+
+  // Suggested ideal answer, if returned by backend
+  suggested_answer?: string;
 }
 
-export interface InterviewEvaluationResponse {
+export interface InterviewResultResponse {
   message: string;
   interview_id: string;
   career_goal: string;
@@ -340,24 +255,140 @@ export interface InterviewEvaluationResponse {
   score: number;
   total_questions: number;
   percentage: number;
-  results: InterviewResult[];
+  results: InterviewQuestionResult[];
 }
-
-// ==========================================
-// AI MOCK INTERVIEW API FUNCTIONS
-// ==========================================
 
 export const generateInterview = async (
   data: InterviewRequest
 ): Promise<InterviewResponse> => {
-  const response = await API.post("/generate-interview", data);
+  const response = await API.post<InterviewResponse>(
+    "/generate-interview",
+    data
+  );
   return response.data;
 };
 
 export const submitInterview = async (
   data: SubmitInterviewRequest
-): Promise<InterviewEvaluationResponse> => {
-  const response = await API.post("/submit-interview", data);
+): Promise<InterviewResultResponse> => {
+  const response = await API.post<InterviewResultResponse>(
+    "/submit-interview",
+    data
+  );
   return response.data;
 };
 
+// ==========================================
+// 8. USER PROGRESS TRACKING
+// ==========================================
+
+export interface ProgressActivity {
+  id: number;
+  activity_type: "lesson" | "quiz" | "interview";
+  title: string;
+  score: number | null;
+  total: number | null;
+  percentage: number | null;
+  created_at: string;
+}
+
+export interface ProgressResponse {
+  total_lessons_completed: number;
+  total_quizzes_attempted: number;
+  average_quiz_percentage: number;
+  total_interviews_completed: number;
+  average_interview_percentage: number;
+  recent_activities: ProgressActivity[];
+}
+
+export interface LessonProgressRequest {
+  topic: string;
+}
+
+export interface AssessmentProgressRequest {
+  title: string;
+  score: number;
+  total: number;
+  percentage: number;
+}
+
+export interface ProgressSaveResponse {
+  message: string;
+}
+
+// Get all progress
+export const getProgress = async (): Promise<ProgressResponse> => {
+  const response = await API.get<ProgressResponse>("/progress");
+  return response.data;
+};
+
+// Save completed lesson
+export const saveLessonProgress = async (
+  topic: string
+): Promise<ProgressSaveResponse> => {
+  const response = await API.post<ProgressSaveResponse>(
+    "/progress/lesson-completed",
+    { topic } satisfies LessonProgressRequest
+  );
+  return response.data;
+};
+
+// Save completed quiz
+export const saveQuizProgress = async (
+  title: string,
+  score: number,
+  total: number,
+  percentage: number
+): Promise<ProgressSaveResponse> => {
+  const data: AssessmentProgressRequest = {
+    title,
+    score,
+    total,
+    percentage,
+  };
+
+  const response = await API.post<ProgressSaveResponse>(
+    "/progress/quiz-completed",
+    data
+  );
+
+  return response.data;
+};
+
+// Save completed interview
+export const saveInterviewProgress = async (
+  title: string,
+  score: number,
+  total: number,
+  percentage: number
+): Promise<ProgressSaveResponse> => {
+  const data: AssessmentProgressRequest = {
+    title,
+    score,
+    total,
+    percentage,
+  };
+
+  const response = await API.post<ProgressSaveResponse>(
+    "/progress/interview-completed",
+    data
+  );
+
+  return response.data;
+};
+
+// ==========================================
+// 9. AXIOS ERROR HANDLING
+// ==========================================
+
+API.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    console.error(
+      "API Error:",
+      error.response?.data || error.message
+    );
+
+    return Promise.reject(error);
+  }
+);

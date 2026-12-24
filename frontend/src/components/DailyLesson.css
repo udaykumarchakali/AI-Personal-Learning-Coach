@@ -290,3 +290,36 @@
   }
 
 }
+
+
+.lesson-completion-section {
+  margin-top: 25px;
+  text-align: center;
+}
+
+.complete-lesson-btn {
+  padding: 12px 22px;
+  border: none;
+  border-radius: 7px;
+  background-color: #16a34a;
+  color: white;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.complete-lesson-btn:hover:not(:disabled) {
+  background-color: #15803d;
+}
+
+.complete-lesson-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.lesson-completed-message {
+  margin-top: 12px;
+  color: #15803d;
+  font-weight: 600;
+}

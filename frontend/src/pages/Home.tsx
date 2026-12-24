@@ -9,20 +9,35 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
 import {
-  generateLearningPlan,
   downloadLearningPlanPDF,
-  type LearningRequest,
+  generateLearningPlan,
 } from "../services/api";
 
 import ChatAssistant from "../components/ChatAssistant";
 import DailyLesson from "../components/DailyLesson";
 import WeeklyQuiz from "../components/WeeklyQuiz";
 import MockInterview from "../components/MockInterview";
+import ProgressDashboard from "../components/ProgressDashboard";
 
 import "./Home.css";
 
+// ==========================================
+// 1. TYPES
+// ==========================================
+
+interface LearningRequest {
+  career_goal: string;
+  experience: string;
+  skills: string;
+  duration: number;
+}
+
+// ==========================================
+// 2. HOME COMPONENT
+// ==========================================
+
 function Home() {
-  // 1. Form state
+  // Learning roadmap form state
   const [formData, setFormData] = useState<LearningRequest>({
     career_goal: "",
     experience: "",
@@ -30,18 +45,21 @@ function Home() {
     duration: 7,
   });
 
-  // 2. Learning plan state
+  // Learning plan state
   const [learningPlan, setLearningPlan] = useState("");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  // 3. Copy and PDF state
+  // Copy and PDF state
   const [copyMessage, setCopyMessage] = useState("");
   const [pdfLoading, setPdfLoading] = useState(false);
   const [pdfMessage, setPdfMessage] = useState("");
 
-  // 4. Handle form changes
+  // ==========================================
+  // 3. HANDLE FORM CHANGES
+  // ==========================================
+
   const handleChange = (
     event: ChangeEvent<
       HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
@@ -55,8 +73,13 @@ function Home() {
     }));
   };
 
-  // 5. Generate learning plan
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+  // ==========================================
+  // 4. GENERATE LEARNING PLAN
+  // ==========================================
+
+  const handleSubmit = async (
+    event: FormEvent<HTMLFormElement>
+  ) => {
     event.preventDefault();
 
     setLoading(true);
@@ -67,7 +90,15 @@ function Home() {
     setPdfMessage("");
 
     try {
-      const response = await generateLearningPlan(formData);
+      const response = await generateLearningPlan({
+        career_goal: formData.career_goal,
+        experience: formData.experience,
+        skills: formData.skills
+          .split(",")
+          .map((skill) => skill.trim())
+          .filter(Boolean),
+        duration: formData.duration,
+      });
 
       console.log("Learning Plan Response:", response);
 
@@ -96,7 +127,10 @@ function Home() {
     }
   };
 
-  // 6. Copy roadmap
+  // ==========================================
+  // 5. COPY LEARNING ROADMAP
+  // ==========================================
+
   const handleCopyRoadmap = async () => {
     if (!learningPlan.trim()) {
       setCopyMessage("No learning roadmap available.");
@@ -105,7 +139,6 @@ function Home() {
 
     try {
       await navigator.clipboard.writeText(learningPlan);
-
       setCopyMessage("Learning roadmap copied successfully!");
     } catch (err) {
       console.error("Copy Error:", err);
@@ -113,7 +146,10 @@ function Home() {
     }
   };
 
-  // 7. Download PDF
+  // ==========================================
+  // 6. DOWNLOAD PDF
+  // ==========================================
+
   const handleDownloadPDF = async () => {
     if (!learningPlan.trim()) {
       setPdfMessage("Please generate a learning plan first.");
@@ -145,8 +181,14 @@ function Home() {
     }
   };
 
+  // ==========================================
+  // 7. UI
+  // ==========================================
+
   return (
     <div className="home-container">
+
+      {/* Application Header */}
       <h1>AI Personal Learning & Career Coach</h1>
 
       <p>
@@ -155,6 +197,7 @@ function Home() {
 
       {/* Learning Roadmap Form */}
       <form onSubmit={handleSubmit}>
+
         <label htmlFor="career_goal">Career Goal</label>
 
         <input
@@ -212,22 +255,27 @@ function Home() {
         >
           {loading ? "Generating..." : "Generate Learning Plan"}
         </button>
+
       </form>
 
-      {/* Error message */}
+      {/* Error Message */}
       {error && <p className="error">{error}</p>}
 
-      {/* Success message */}
+      {/* Success Message */}
       {message && <h3>{message}</h3>}
 
       {/* Generated Learning Plan */}
       {learningPlan && (
         <>
+
           <div className="learning-plan">
+
             <div className="roadmap-header">
+
               <h2>Your Personalized Learning Plan</h2>
 
               <div className="roadmap-actions">
+
                 <button
                   type="button"
                   className="copy-button"
@@ -243,9 +291,13 @@ function Home() {
                   onClick={handleDownloadPDF}
                   disabled={pdfLoading}
                 >
-                  {pdfLoading ? "Generating PDF..." : "Download PDF"}
+                  {pdfLoading
+                    ? "Generating PDF..."
+                    : "Download PDF"}
                 </button>
+
               </div>
+
             </div>
 
             {copyMessage && (
@@ -259,10 +311,12 @@ function Home() {
             <ReactMarkdown remarkPlugins={[remarkGfm]}>
               {learningPlan}
             </ReactMarkdown>
+
           </div>
 
           {/* AI Learning Assistant */}
           <div className="chat-assistant-section">
+
             <h2>AI Learning Assistant</h2>
 
             <p>
@@ -270,27 +324,37 @@ function Home() {
             </p>
 
             <ChatAssistant learningContext={learningPlan} />
+
           </div>
 
           {/* Daily Lessons */}
           <div className="daily-lesson-section">
+
             <DailyLesson
               careerGoal={formData.career_goal}
               learningContext={learningPlan}
             />
+
           </div>
+
         </>
       )}
 
-      {/* Weekly Quiz */}
+      {/* Weekly Quiz - Rendered once */}
       <div className="weekly-quiz-section">
         <WeeklyQuiz />
       </div>
 
-      {/* AI Mock Interview - Only section with voice features */}
+      {/* AI Mock Interview - Rendered once */}
       <div className="mock-interview-section">
         <MockInterview />
       </div>
+
+      {/* Learning Progress Dashboard - Rendered once */}
+      <div className="progress-dashboard-section">
+        <ProgressDashboard />
+      </div>
+
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { useState } from "react";
 import {
   generateQuiz,
   submitQuiz,
+  saveQuizProgress,
   type QuizResponse,
   type QuizResultResponse,
   type QuizRequest,
@@ -84,10 +85,8 @@ function WeeklyQuiz() {
     try {
       setLoading(true);
 
-      // Generate a new quiz first.
       const response = await generateQuiz(formData);
 
-      // Validate the returned quiz ID and questions.
       if (
         !response.quiz_id ||
         !Array.isArray(response.questions) ||
@@ -99,7 +98,6 @@ function WeeklyQuiz() {
       console.log("New Quiz ID:", response.quiz_id);
       console.log("Generated Quiz:", response);
 
-      // Replace the old quiz only after successful generation.
       setQuiz(response);
       setAnswers({});
       setQuizResult(null);
@@ -165,7 +163,7 @@ function WeeklyQuiz() {
   }
 
   // ==========================================
-  // SUBMIT QUIZ
+  // SUBMIT QUIZ AND SAVE PROGRESS
   // ==========================================
 
   async function handleSubmitQuiz() {
@@ -193,9 +191,30 @@ function WeeklyQuiz() {
         answers,
       });
 
+      // Display quiz result
       setQuizResult(response);
 
       setSuccessMessage("Quiz submitted successfully!");
+
+      // Save quiz progress separately.
+      // A progress-saving error should not undo quiz submission.
+      try {
+        await saveQuizProgress(
+          formData.topic.trim(),
+          response.score,
+          response.total_questions,
+          response.percentage
+        );
+
+        console.log("Quiz progress saved successfully!");
+
+      } catch (progressError) {
+        console.error("Quiz Progress Save Error:", progressError);
+
+        setError(
+          "Quiz submitted successfully, but progress could not be saved. Please try again later."
+        );
+      }
 
     } catch (error) {
       console.error("Quiz Submission Error:", error);
